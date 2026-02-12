@@ -275,19 +275,25 @@ app.ws('/socket', async (ws, req) => {
 
     case 'user_transcript':
 
-      await axios.post(webhookUrl,  
-        {
-          "type": 'user_transcript',
-          "transcript": data.user_transcription_event.user_transcript,
-          "call_uuid": peerUuid
-        },
-        {
-        headers: {
-          "Content-Type": 'application/json'
-        }
-      });
-
       console.log('\n', data);
+      
+      if (webhookUrl) {
+        try {
+          await axios.post(webhookUrl,  
+            {
+              "type": 'user_transcript',
+              "transcript": data.user_transcription_event.user_transcript,
+              "call_uuid": peerUuid
+            },
+            {
+            headers: {
+              "Content-Type": 'application/json'
+            }
+          });
+        } catch (e) {
+          console.log('>>> Webhook post error (user_transcript):', e.message);
+        }
+      }
 
       break;
 
@@ -295,19 +301,25 @@ app.ws('/socket', async (ws, req) => {
 
     case 'agent_response':
 
-      await axios.post(webhookUrl,  
-        {
-          "type": 'agent_response',
-          "response": data.agent_response_event.agent_response,
-          "call_uuid": peerUuid
-        },
-        {
-        headers: {
-          "Content-Type": 'application/json'
-        }
-      });
-
       console.log('\n', data);
+
+      if (webhookUrl) {
+        try {
+          await axios.post(webhookUrl,  
+            {
+              "type": 'agent_response',
+              "response": data.agent_response_event.agent_response,
+              "call_uuid": peerUuid
+            },
+            {
+            headers: {
+              "Content-Type": 'application/json'
+            }
+          });
+        } catch (e) {
+          console.log('>>> Webhook post error (agent_response):', e.message);
+        }
+      }
 
       break;
 
@@ -407,6 +419,13 @@ app.ws('/socket', async (ws, req) => {
     elevenLabsWs.close(); // close WebSocket to ElevenLabs
   });
 
+});
+
+//--- Event webhook endpoint (receives transcripts from connector) ---
+
+app.post('/event', async(req, res) => {
+  console.log('>>> Event webhook received:', JSON.stringify(req.body));
+  res.status(200).send('Ok');
 });
 
 //--- If this application is hosted on VCR (Vonage Cloud Runtime) serverless infrastructure --------

@@ -1,0 +1,6 @@
+
+>>> Wait around 36 seconds to see the actual streaming timer average ...
+
+Connector application listening on port 6000
+
+>>> Average streaming timer (should be close to 20 AND under 20.000): 31.2075
